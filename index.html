@@ -89,12 +89,11 @@
         alerta.textContent = "Día estable: puedes cumplir con tu rutina base sin sacrificar el sueño.";
       }
 
-      `document.getElementById("lista").innerHTML `=`;
-        <div class="item"><strong>Comida:</strong> ${apuro === "si" ? "Menú / comida rápida solo para salir de apuros." : "Batch cooking listo en casa."}</div>
-        <div class="item"><strong>Entrenamiento (correr/nadar):</strong> ${entrenoHoy ? "Mantener sesión de hoy." : "Mover a tu día libre para proteger el sueño."}</div>
-        <div class="item"><strong>Estudio semanal (1 h 30 min):</strong> ${espera >= 1 ? "Dividir en 2 bloques de 45 min." : "Mantener bloque programado."}</div>
-      `;
-    }
+     document.getElementById("lista").innerHTML = `
+  <div class="item"><strong>Comida:</strong> ${apuro === "si" ? "Menú / comida rápida solo para salir de apuros." : "Batch cooking listo en casa."}</div>
+  <div class="item"><strong>Entrenamiento (correr/nadar):</strong> ${entrenoHoy ? "Mantener sesión de hoy." : "Mover a tu día libre para proteger el sueño."}</div>
+  <div class="item"><strong>Estudio semanal (${estudio} h):</strong> ${espera >= 1 ? "Dividir en 2 bloques de 45 min." : "Mantener bloque programado."}</div>
+`;
     ids.forEach(id => document.getElementById(id).addEventListener("input", calc));
     calc();
   </script>
