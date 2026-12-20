@@ -38,7 +38,7 @@
         <label>Meta mínima de sueño (horas)</label>
         <input id="metaSueno" type="number" step="0.25" value="7" />
         <label>Estudio (horas)</label>
-<input id="estudio" type="number" step="0.25" value="1.5" />
+        <input id="estudio" type="number" step="0.25" value="1.5" />
         <label>¿Hubo comida de apuro?</label>
         <select id="apuro">
           <option value="si" selected>Sí (menú / comida rápida)</option>
@@ -68,7 +68,7 @@
       const entreno = +document.getElementById("entreno").value || 0;
       const metaSueno = +document.getElementById("metaSueno").value || 7;
       const apuro = document.getElementById("apiro").value;
-      const estudio = +document.getElementById("estudio").value;
+      const estudio = +document.getElementById("estudio").value || 0;
 
       const base = turno + traslado + espera + comida;
       let sueno = 24 - base - entreno - estudio;
@@ -89,7 +89,7 @@
         alerta.textContent = "Día estable: puedes cumplir con tu rutina base sin sacrificar el sueño.";
       }
 
-      document.getElementById("lista").innerHTML =`;
+      `document.getElementById("lista").innerHTML `=`;
         <div class="item"><strong>Comida:</strong> ${apuro === "si" ? "Menú / comida rápida solo para salir de apuros." : "Batch cooking listo en casa."}</div>
         <div class="item"><strong>Entrenamiento (correr/nadar):</strong> ${entrenoHoy ? "Mantener sesión de hoy." : "Mover a tu día libre para proteger el sueño."}</div>
         <div class="item"><strong>Estudio semanal (1 h 30 min):</strong> ${espera >= 1 ? "Dividir en 2 bloques de 45 min." : "Mantener bloque programado."}</div>
