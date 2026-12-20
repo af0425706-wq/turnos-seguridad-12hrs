@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora y Tablero Semanal de Turnos (12 h)</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #141413; color: #f5f4f0; margin: 0; padding: 24px; }
+    .wrap { max-width: 920px; margin: 0 auto; display: grid; grid-template-columns: 300px 1fr; gap: 16px; }
+    .card { background: #1d1d1b; border: 1px solid #333330; border-radius: 10px; padding: 16px; }
+    h1 { font-size: 20px; margin: 0 0 16px; }
+    label { display: block; font-size: 12px; color: #b8b7b0; margin-top: 10px; }
+    input, select { width: 100%; margin-top: 4px; padding: 8px; border-radius: 6px; border: 1px solid #3d3d39; background: #141413; color: #fff; box-sizing: border-box; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #141413; border: 1px solid #333330; border-radius: 8px; padding: 12px; }
+    .kpi strong { display: block; font-size: 20px; margin-top: 4px; }
+    .alert { padding: 12px; border-radius: 8px; border: 1px solid #d98a2b; background: #2d2418; color: #f6b256; margin-bottom: 14px; font-size: 14px; }
+    .item { background: #141413; border: 1px solid #2e2e2b; border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 14px; }
+    @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div style="max-width:920px;margin:0 auto;">
+    <h1>Calculadora y Tablero Semanal de Turnos (12 h) — Jesús Adrian Soto Flores</h1>
+    <div class="wrap">
+      <div class="card">
+        <strong>Parámetros del día</strong>
+        <label>Turno laboral (horas)</label>
+        <input id="turno" type="number" step="0.5" value="12" />
+        <label>Traslado total ida y vuelta (horas)</label>
+        <input id="traslado" type="number" step="0.5" value="1" />
+        <label>Espera de relevo de apoyo (horas)</label>
+        <input id="espera" type="number" step="0.5" value="1.5" />
+        <label>Aseo y comida (horas)</label>
+        <input id="comida" type="number" step="0.25" value="0.58" />
+        <label>Entrenamiento objetivo (horas)</label>
+        <input id="entreno" type="number" step="0.25" value="0.75" />
+        <label>Meta mínima de sueño (horas)</label>
+        <input id="metaSueno" type="number" step="0.25" value="7" />
+        <label>¿Hubo comida de apuro?</label>
+        <select id="apuro">
+          <option value="si" selected>Sí (menú / comida rápida)</option>
+          <option value="no">No (batch cooking)</option>
+        </select>
+      </div>
+      <div class="card">
+        <div id="alerta" class="alert"></div>
+        <div class="kpis">
+          <div class="kpi"><span>Tiempo ocupado</span><strong id="ocupado">-</strong></div>
+          <div class="kpi"><span>Sueño estimado</span><strong id="sueno">-</strong></div>
+          <div class="kpi"><span>Estado entreno</span><strong id="estadoEntreno">-</strong></div>
+        </div>
+        <strong>Resumen rápido — ¿Qué toca hoy?</strong>
+        <div id="lista"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const ids = ["turno","traslado","espera","comida","entreno","metaSueno","apuro"];
+    const fmt = h => ${Math.floor(h)} h ${Math.round((h % 1) * 60)} min;
+    function calc() {
+      const turno = +document.getElementById("turno").value || 0;
+      const traslado = +document.getElementById("traslado").value || 0;
+      const espera = +document.getElementById("espera").value || 0;
+      const comida = +document.getElementById("comida").value || 0;
+      const entreno = +document.getElementById("entreno").value || 0;
+      const metaSueno = +document.getElementById("metaSueno").value || 7;
+      const apuro = document.getElementById("apuro").value;
+
+      const base = turno + traslado + espera + comida;
+      let sueno = 24 - base - entreno;
+      let entrenoHoy = true;
+      if (sueno < metaSueno) {
+        entrenoHoy = false;
+        sueno = 24 - base;
+      }
+
+      document.getElementById("ocupado").textContent = fmt(base);
+      document.getElementById("sueno").textContent = fmt(Math.max(0, sueno));
+      document.getElementById("estadoEntreno").textContent = entrenoHoy ? "Sí toca" : "Mover";
+
+      const alerta = document.getElementById("alerta");
+      if (!entrenoHoy || espera >= 1) {
+        alerta.textContent = "Plan B activado: se prioriza el descanso mínimo y se reprograma el entrenamiento si hay espera de relevo.";
+      } else {
+        alerta.textContent = "Día estable: puedes cumplir con tu rutina base sin sacrificar el sueño.";
+      }
+
+      document.getElementById("lista").innerHTML = `
+        <div class="item"><strong>Comida:</strong> ${apuro === "si" ? "Menú / comida rápida solo para salir de apuros." : "Batch cooking listo en casa."}</div>
+        <div class="item"><strong>Entrenamiento (correr/nadar):</strong> ${entrenoHoy ? "Mantener sesión de hoy." : "Mover a tu día libre para proteger el sueño."}</div>
+        <div class="item"><strong>Estudio semanal (1 h 30 min):</strong> ${espera >= 1 ? "Dividir en 2 bloques de 45 min." : "Mantener bloque programado."}</div>
+      `;
+    }
+    ids.forEach(id => document.getElementById(id).addEventListener("input", calc));
+    calc();
+  </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora y Tablero Semanal de Turnos (12 h)</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #141413; color: #f5f4f0; margin: 0; padding: 24px; }
+    .wrap { max-width: 920px; margin: 0 auto; display: grid; grid-template-columns: 300px 1fr; gap: 16px; }
+    .card { background: #1d1d1b; border: 1px solid #333330; border-radius: 10px; padding: 16px; }
+    h1 { font-size: 20px; margin: 0 0 16px; }
+    label { display: block; font-size: 12px; color: #b8b7b0; margin-top: 10px; }
+    input, select { width: 100%; margin-top: 4px; padding: 8px; border-radius: 6px; border: 1px solid #3d3d39; background: #141413; color: #fff; box-sizing: border-box; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #141413; border: 1px solid #333330; border-radius: 8px; padding: 12px; }
+    .kpi strong { display: block; font-size: 20px; margin-top: 4px; }
+    .alert { padding: 12px; border-radius: 8px; border: 1px solid #d98a2b; background: #2d2418; color: #f6b256; margin-bottom: 14px; font-size: 14px; }
+    .item { background: #141413; border: 1px solid #2e2e2b; border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 14px; }
+    @media (max-width: 760px) { .wrap { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div style="max-width:920px;margin:0 auto;">
+    <h1>Calculadora y Tablero Semanal de Turnos (12 h) — Jesús Adrian Soto Flores</h1>
+    <div class="wrap">
+      <div class="card">
+        <strong>Parámetros del día</strong>
+        <label>Turno laboral (horas)</label>
+        <input id="turno" type="number" step="0.5" value="12" />
+        <label>Traslado total ida y vuelta (horas)</label>
+        <input id="traslado" type="number" step="0.5" value="1" />
+        <label>Espera de relevo de apoyo (horas)</label>
+        <input id="espera" type="number" step="0.5" value="1.5" />
+        <label>Aseo y comida (horas)</label>
+        <input id="comida" type="number" step="0.25" value="0.58" />
+        <label>Entrenamiento objetivo (horas)</label>
+        <input id="entreno" type="number" step="0.25" value="0.75" />
+        <label>Meta mínima de sueño (horas)</label>
+        <input id="metaSueno" type="number" step="0.25" value="7" />
+        <label>¿Hubo comida de apuro?</label>
+        <select id="apuro">
+          <option value="si" selected>Sí (menú / comida rápida)</option>
+          <option value="no">No (batch cooking)</option>
+        </select>
+      </div>
+      <div class="card">
+        <div id="alerta" class="alert"></div>
+        <div class="kpis">
+          <div class="kpi"><span>Tiempo ocupado</span><strong id="ocupado">-</strong></div>
+          <div class="kpi"><span>Sueño estimado</span><strong id="sueno">-</strong></div>
+          <div class="kpi"><span>Estado entreno</span><strong id="estadoEntreno">-</strong></div>
+        </div>
+        <strong>Resumen rápido — ¿Qué toca hoy?</strong>
+        <div id="lista"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const ids = ["turno","traslado","espera","comida","entreno","metaSueno","apuro"];
+    const fmt = h => ${Math.floor(h)} h ${Math.round((h % 1) * 60)} min;
+    function calc() {
+      const turno = +document.getElementById("turno").value || 0;
+      const traslado = +document.getElementById("traslado").value || 0;
+      const espera = +document.getElementById("espera").value || 0;
+      const comida = +document.getElementById("comida").value || 0;
+      const entreno = +document.getElementById("entreno").value || 0;
+      const metaSueno = +document.getElementById("metaSueno").value || 7;
+      const apuro = document.getElementById("apuro").value;
+
+      const base = turno + traslado + espera + comida;
+      let sueno = 24 - base - entreno;
+      let entrenoHoy = true;
+      if (sueno < metaSueno) {
+        entrenoHoy = false;
+        sueno = 24 - base;
+      }
+
+      document.getElementById("ocupado").textContent = fmt(base);
+      document.getElementById("sueno").textContent = fmt(Math.max(0, sueno));
+      document.getElementById("estadoEntreno").textContent = entrenoHoy ? "Sí toca" : "Mover";
+
+      const alerta = document.getElementById("alerta");
+      if (!entrenoHoy || espera >= 1) {
+        alerta.textContent = "Plan B activado: se prioriza el descanso mínimo y se reprograma el entrenamiento si hay espera de relevo.";
+      } else {
+        alerta.textContent = "Día estable: puedes cumplir con tu rutina base sin sacrificar el sueño.";
+      }
+
+      document.getElementById("lista").innerHTML = `
+        <div class="item"><strong>Comida:</strong> ${apuro === "si" ? "Menú / comida rápida solo para salir de apuros." : "Batch cooking listo en casa."}</div>
+        <div class="item"><strong>Entrenamiento (correr/nadar):</strong> ${entrenoHoy ? "Mantener sesión de hoy." : "Mover a tu día libre para proteger el sueño."}</div>
+        <div class="item"><strong>Estudio semanal (1 h 30 min):</strong> ${espera >= 1 ? "Dividir en 2 bloques de 45 min." : "Mantener bloque programado."}</div>
+      `;
+    }
+    ids.forEach(id => document.getElementById(id).addEventListener("input", calc));
+    calc();
+  </script>
+</body>
+</html>
